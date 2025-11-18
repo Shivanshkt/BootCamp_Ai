@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hunger_Assistant — Chatbot</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--accent:#ff7043;--muted:#6b7280}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);margin:0;padding:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .page{width:960px;max-width:96%;margin:28px auto}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 24px rgba(17,24,39,0.06);padding:28px}
+    h1{margin:0 0 6px;font-size:20px}
+    p{color:var(--muted);margin:0 0 18px}
+    .controls{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    .note{font-size:13px;color:var(--muted);margin-top:12px}
+    footer{font-size:12px;color:var(--muted);margin-top:18px}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <h1>Hunger_Assistant — Chatbot Preview</h1>
+      <p>Embedded IBM Watson Assistant web chat. Click the button below to open the chat widget.</p>
+
+      <div class="controls">
+        <button id="openChat" class="btn">Open Hunger_Assistant Chat</button>
+        <button id="closeChat" class="btn" style="background:#94a3b8">Close Chat</button>
+      </div>
+
+      <div class="note">Note: This page requires HTTPS hosting for the Watson web chat to load correctly. Keep your integrationID, region and serviceInstanceID as provided.</div>
+
+      <footer>Made for Hunger_Assistant • Replace integration details if needed</footer>
+    </div>
+  </div>
+
+  <!-- Watson Assistant snippet provided by the user -->
+  <script>
+    // The user-provided snippet is used as-is below. It will register window.watsonAssistantChatOptions
+    window.watsonAssistantChatOptions = {
+      integrationID: "4a73aceb-0b59-44c7-8b41-1210d2137a05", // The ID of this integration.
+      region: "eu-de", // The region your integration is hosted in.
+      serviceInstanceID: "ce25df31-1b1e-44e7-9cf1-f289d4eb1dce", // The ID of your service instance.
+      onLoad: async (instance) => { await instance.render(); }
+    };
+    setTimeout(function(){
+      const t=document.createElement('script');
+      t.src="https://web-chat.global.assistant.watson.appdomain.cloud/versions/" + (window.watsonAssistantChatOptions.clientVersion || 'latest') + "/WatsonAssistantChatEntry.js";
+      document.head.appendChild(t);
+    });
+  </script>
+
+  <script>
+    // Basic open/close controls using the Watson instance when available
+    const openBtn = document.getElementById('openChat');
+    const closeBtn = document.getElementById('closeChat');
+
+    openBtn.addEventListener('click', async () => {
+      if (window.watsonAssistantChatOptions && window.WatsonAssistantChat) {
+        // If the library has loaded and attached a global helper
+        try { window.WatsonAssistantChat.render(); } catch (e) { console.warn(e); }
+      } else if (window.watsonAssistantChatOptions && window.watsonAssistantChatOptions.onLoad) {
+        // If not loaded yet, ensure onLoad will render when ready
+        window.watsonAssistantChatOptions.onLoad = async (instance) => { await instance.render(); };
+        alert('Chat is initializing. If it does not appear, please reload the page after a few seconds.');
+      } else {
+        alert('Chat is not available. Ensure the Watson script is reachable and you are on HTTPS.');
+      }
+    });
+
+    closeBtn.addEventListener('click', async () => {
+      try {
+        // try closing if helper exists
+        if (window.WatsonAssistantChat && window.WatsonAssistantChat.hide) { window.WatsonAssistantChat.hide(); }
+      } catch (e) { /* no-op */ }
+    });
+  </script>
+</body>
+</html>
